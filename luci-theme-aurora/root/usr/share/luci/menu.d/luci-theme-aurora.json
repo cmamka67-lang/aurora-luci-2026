@@ -1,0 +1,13 @@
+{
+  "admin/status/aurora": {
+    "title": "Aurora Dashboard",
+    "order": 0,
+    "action": {
+      "type": "view",
+      "path": "status/aurora"
+    },
+    "depends": {
+      "acl": [ "luci-theme-aurora-dashboard" ]
+    }
+  }
+}
