@@ -1,7 +1,9 @@
 #!/bin/sh
-uci -q batch <<'EOF'
-set luci.themes.Aurora=/luci-static/aurora
-set luci.main.mediaurlbase=/luci-static/aurora
-commit luci
-EOF
+
+# Register Aurora without changing the theme currently selected by the user.
+if ! uci -q get luci.themes.Aurora >/dev/null 2>&1; then
+  uci set luci.themes.Aurora='/luci-static/aurora'
+  uci commit luci
+fi
+
 exit 0
