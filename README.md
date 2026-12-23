@@ -21,7 +21,7 @@ A GitHub Actions workflow builds the package on pushes affecting the theme and c
 - Standard LuCI page shell and Bootstrap navigation hooks.
 - Light, dark and automatic (system preference) colour schemes.
 - Russian-first visual direction and responsive layout.
-- A dedicated Aurora dashboard with live hostname/model, uptime, load average, memory use, WAN state and active DHCP clients.
+- A dedicated Aurora dashboard with live hostname/model, uptime, load average, memory use, WAN state, WAN RX/TX throughput and active DHCP clients.
 - Dashboard refreshes status periodically and uses a read-only rpcd ACL.
 - Original project styling; no copied third-party theme assets.
 
