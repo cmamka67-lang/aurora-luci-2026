@@ -2,7 +2,7 @@
 
 A modern, responsive LuCI theme for OpenWrt, combining a network-operations dashboard aesthetic with light, dark and automatic colour schemes.
 
-**Status:** native LuCI theme integration scaffold is present. The OpenWrt 25.12.6 Filogic SDK build is automated, but the first build and runtime installation still need to pass before this can be called a tested release.
+**Status:** native LuCI theme integration and an initial live router dashboard are present. The OpenWrt 25.12.6 Filogic SDK build and runtime installation still need to pass before this can be called a tested release.
 
 ## Target build
 
@@ -21,6 +21,8 @@ A GitHub Actions workflow builds the package on pushes affecting the theme and c
 - Standard LuCI page shell and Bootstrap navigation hooks.
 - Light, dark and automatic (system preference) colour schemes.
 - Russian-first visual direction and responsive layout.
+- A dedicated Aurora dashboard with live hostname/model, uptime, load average, memory use, WAN state and active DHCP clients.
+- Dashboard refreshes status periodically and uses a read-only rpcd ACL.
 - Original project styling; no copied third-party theme assets.
 
 ## Package layout
@@ -28,10 +30,12 @@ A GitHub Actions workflow builds the package on pushes affecting the theme and c
 - `luci-theme-aurora/Makefile` — OpenWrt package definition.
 - `luci-theme-aurora/ucode/template/themes/aurora/` — LuCI header and footer templates.
 - `luci-theme-aurora/root/etc/uci-defaults/` — registers Aurora in LuCI's theme selector.
-- `luci-theme-aurora/ipkg/postinst` — applies theme registration on package installation.
+- `luci-theme-aurora/root/usr/share/luci/menu.d/` — adds the Aurora dashboard menu entry.
+- `luci-theme-aurora/root/usr/share/rpcd/acl.d/` — grants read-only access to the dashboard's required status methods.
+- `luci-theme-aurora/htdocs/luci-static/resources/view/status/aurora.js` — live dashboard view.
 - `luci-theme-aurora/htdocs/luci-static/aurora/` — CSS, theme-mode controller and static preview.
 
-The package currently depends on `luci-theme-bootstrap` for the established LuCI navigation renderer and baseline UI styles. Aurora overrides the visual layer while retaining LuCI's normal page and menu behavior.
+The package depends on `luci-theme-bootstrap` for the established LuCI navigation renderer and baseline UI styles, and on `luci-mod-status` for the Status menu parent. Aurora overrides the visual layer while retaining LuCI's normal page and menu behavior.
 
 ## Build locally
 
@@ -40,9 +44,10 @@ Use the matching OpenWrt 25.12.6 Filogic SDK from the [official download directo
 ```sh
 printf '%s\n' 'src-git luci https://git.openwrt.org/project/luci.git;openwrt-25.12' > feeds.conf
 ./scripts/feeds update luci
-cp -a /path/to/aurora-luci-2026/luci-theme-aurora feeds/luci/themes/
-./scripts/feeds install -p luci luci-theme-aurora
+mkdir -p package/feeds/luci
+ln -s /path/to/aurora-luci-2026/luci-theme-aurora package/feeds/luci/luci-theme-aurora
 make defconfig
+make package/utils/lua/compile V=s
 make package/feeds/luci/luci-theme-aurora/compile V=s
 ```
 
@@ -66,7 +71,7 @@ Open `luci-theme-aurora/htdocs/luci-static/aurora/demo.html` in a browser to pre
 
 The templates follow the OpenWrt 25.12 ucode-based LuCI theme layout. The automated build must pass, followed by installation and checks of login, navigation, CBI forms, tables, mobile layout and light/dark mode on a real device.
 
-Live CPU, memory, temperature, network traffic and client data are not yet wired into a custom dashboard. Existing LuCI pages continue to provide their normal live data.
+The initial dashboard reads system and DHCP information directly from ubus. Per-interface traffic graphs and thermal sensors are not included yet; temperature support will be added only where the device exposes a usable sensor. Existing LuCI pages continue to provide their normal live data.
 
 ## License
 
