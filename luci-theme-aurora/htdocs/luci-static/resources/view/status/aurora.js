@@ -15,7 +15,7 @@ var callSystemInfo = rpc.declare({
 	method: 'info'
 });
 
-var callDHCPLeases = rpc.declare({
+var callRealtimeStats = rpc.declare({\n\tobject: 'luci',\n\tmethod: 'getRealtimeStats',\n\tparams: [ 'mode', 'device' ],\n\texpect: { result: [] }\n});\n\nvar callDHCPLeases = rpc.declare({
 	object: 'luci-rpc',
 	method: 'getDHCPLeases',
 	expect: { '': {} }
@@ -118,10 +118,36 @@ return view.extend({
 				metric(_('Uptime'), info.uptime != null ? uptimeText(info.uptime) : '—', _('Since last reboot')),
 				metric(_('System load'), load, _('1 / 5 / 15 minute average')),
 				metric(_('Memory used'), used != null ? formatBytes(used) : '—', mem.total != null ? _('of %s').format(formatBytes(mem.total)) : _('Memory data unavailable')),
-				metric(_('WAN status'), wanLabel, wan.length ? _('%d upstream interface(s)').format(wan.length) : _('No WAN interface detected'))
+				metric(_('WAN status'), wanLabel, wan.length ? _('%d upstream interface(s)').format(wan.length) : _('No WAN interface detected')),\n\t\t\t\tmetric(_('WAN traffic'), _('Measuring…'), _('Live RX / TX rate'))
 			];
 
+
 			dom.content(root.querySelector('#aurora-live-metrics'), metrics);
+
+			/* Read the live byte counters from the default-route interface when available. */
+			var wanDevice = wan.length && wan[0].getL3Device ? wan[0].getL3Device() : null;
+			var wanIfname = wanDevice && wanDevice.getName ? wanDevice.getName() : null;
+			var trafficCard = root.querySelectorAll('.aurora-live-card')[5];
+			if (wanIfname && trafficCard) {
+				L.resolveDefault(callRealtimeStats('interface', wanIfname), []).then(function(samples) {
+					if (!Array.isArray(samples) || samples.length < 2)
+						return;
+					var previous = samples[samples.length - 2];
+					var latest = samples[samples.length - 1];
+					var elapsed = Number(latest[0]) - Number(previous[0]);
+					if (!(elapsed > 0))
+						return;
+					var rx = Math.max(0, (Number(latest[1]) - Number(previous[1])) / elapsed);
+					var tx = Math.max(0, (Number(latest[2]) - Number(previous[2])) / elapsed);
+					var value = trafficCard.querySelector('.aurora-live-value');
+					var note = trafficCard.querySelector('.aurora-live-note');
+					if (value)
+						value.textContent = '↓ ' + formatBytes(rx) + '/s  ↑ ' + formatBytes(tx) + '/s';
+					if (note)
+						note.textContent = _('Interface: %s').format(wanIfname);
+				});
+			}
+
 
 			var active = Array.isArray(leases.dhcp_leases) ? leases.dhcp_leases : [];
 			var active6 = Array.isArray(leases.dhcp6_leases) ? leases.dhcp6_leases : [];
