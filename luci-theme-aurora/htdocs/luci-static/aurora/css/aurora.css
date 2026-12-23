@@ -146,3 +146,23 @@ body {
   }
   .aurora-footer { padding: 12px 14px 18px; }
 }
+
+
+/* Follow the operating-system palette when the user selects Automatic. */
+@media (prefers-color-scheme: dark) {
+  :root[data-aurora-choice="auto"] {
+    color-scheme: dark;
+    --aurora-bg: #0c1220;
+    --aurora-surface: #151e30;
+    --aurora-surface-2: #1d2940;
+    --aurora-text: #edf2ff;
+    --aurora-muted: #9aa8c2;
+    --aurora-border: #2a3852;
+    --aurora-accent: #8292ff;
+    --aurora-accent-2: #b18aff;
+    --aurora-success: #43cba0;
+    --aurora-warning: #f0b65c;
+    --aurora-danger: #ff7189;
+    --aurora-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+  }
+}
