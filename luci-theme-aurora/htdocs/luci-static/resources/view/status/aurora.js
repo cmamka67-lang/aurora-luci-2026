@@ -84,7 +84,7 @@ return view.extend({
 				]),
 				E('div', { 'id': 'aurora-client-list' }, E('p', { 'class': 'aurora-live-note' }, _('Loading client list…')))
 			]),
-			E('p', { 'class': 'aurora-live-footnote' }, _('Values are read from system and DHCP status. Temperature is shown only when a supported sensor is available.'))
+			E('p', { 'class': 'aurora-live-footnote' }, _('Values are read from system and DHCP status. Thermal sensor monitoring is planned for a later update.'))
 		]);
 
 		this.refresh(root);
