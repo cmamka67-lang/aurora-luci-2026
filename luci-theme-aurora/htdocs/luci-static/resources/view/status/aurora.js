@@ -15,7 +15,14 @@ var callSystemInfo = rpc.declare({
 	method: 'info'
 });
 
-var callRealtimeStats = rpc.declare({\n\tobject: 'luci',\n\tmethod: 'getRealtimeStats',\n\tparams: [ 'mode', 'device' ],\n\texpect: { result: [] }\n});\n\nvar callDHCPLeases = rpc.declare({
+var callRealtimeStats = rpc.declare({
+	object: 'luci',
+	method: 'getRealtimeStats',
+	params: [ 'mode', 'device' ],
+	expect: { result: [] }
+});
+
+var callDHCPLeases = rpc.declare({
 	object: 'luci-rpc',
 	method: 'getDHCPLeases',
 	expect: { '': {} }
@@ -25,7 +32,7 @@ function formatBytes(bytes) {
 	var value = Number(bytes);
 	if (!Number.isFinite(value) || value < 0)
 		return '—';
-	var units = ['B', 'KiB', 'MiB', 'GiB'];
+	var units = [ 'Б', 'КиБ', 'МиБ', 'ГиБ' ];
 	var index = 0;
 	while (value >= 1024 && index < units.length - 1) {
 		value /= 1024;
@@ -47,9 +54,11 @@ function uptimeText(seconds) {
 	var days = Math.floor(s / 86400);
 	var hours = Math.floor((s % 86400) / 3600);
 	var minutes = Math.floor((s % 3600) / 60);
-	return days ? _('%d days %d hours').format(days, hours) :
-		hours ? _('%d hours %d min').format(hours, minutes) :
-		_('%d min').format(minutes);
+	if (days)
+		return '%d дн. %d ч.'.format(days, hours);
+	if (hours)
+		return '%d ч. %d мин.'.format(hours, minutes);
+	return '%d мин.'.format(minutes);
 }
 
 return view.extend({
@@ -66,25 +75,25 @@ return view.extend({
 		var root = E('div', { 'class': 'aurora-dashboard' }, [
 			E('div', { 'class': 'aurora-dashboard-heading' }, [
 				E('div', {}, [
-					E('h2', _('Aurora Dashboard')),
-					E('p', { 'class': 'aurora-live-note' }, _('Live information reported by your router'))
+					E('h2', _('Обзор Aurora')),
+					E('p', { 'class': 'aurora-live-note' }, _('Текущее состояние маршрутизатора и домашней сети'))
 				]),
 				E('span', { 'class': 'aurora-live-status' }, [
 					E('i', { 'class': 'aurora-live-dot' }),
-					_('Connected to LuCI')
+					_('Связь с LuCI активна')
 				])
 			]),
 			E('div', { 'class': 'aurora-live-grid', 'id': 'aurora-live-metrics' }, [
-				metric(_('Loading'), _('Collecting router information…'), null, 'aurora-live-wide')
+				metric(_('Загрузка'), _('Получение данных маршрутизатора…'), null, 'aurora-live-wide')
 			]),
 			E('section', { 'class': 'aurora-live-panel' }, [
 				E('div', { 'class': 'aurora-live-panel-heading' }, [
-					E('h3', _('Connected clients')),
+					E('h3', _('Подключённые устройства')),
 					E('span', { 'id': 'aurora-client-count', 'class': 'aurora-live-count' }, '—')
 				]),
-				E('div', { 'id': 'aurora-client-list' }, E('p', { 'class': 'aurora-live-note' }, _('Loading client list…')))
+				E('div', { 'id': 'aurora-client-list' }, E('p', { 'class': 'aurora-live-note' }, _('Загрузка списка устройств…')))
 			]),
-			E('p', { 'class': 'aurora-live-footnote' }, _('Values are read from system and DHCP status. Thermal sensor monitoring is planned for a later update.'))
+			E('p', { 'class': 'aurora-live-footnote' }, _('Данные получены от системных служб и DHCP. Мониторинг температуры появится в одном из следующих обновлений, если датчик доступен в системе.'))
 		]);
 
 		this.refresh(root);
@@ -106,25 +115,25 @@ return view.extend({
 			var mem = info.memory || {};
 			var load = Array.isArray(info.load) ? info.load.map(function(v) {
 				return (Number(v) / 65535).toFixed(2);
-			}).join(' / ') : '—';
+				}).join(' / ') : '—';
 			var used = (mem.total != null && mem.free != null) ? Math.max(0, mem.total - mem.free) : null;
 			var wanUp = wan.filter(function(iface) {
 				return iface.isUp && iface.isUp();
 			}).length;
-			var wanLabel = wan.length ? (wanUp ? _('Online') : _('Not connected')) : _('Unavailable');
+			var wanLabel = wan.length ? (wanUp ? _('Подключено') : _('Нет подключения')) : _('Нет данных');
 
 			var metrics = [
-				metric(_('Router'), board.hostname || '?', board.model || _('Unknown model'), 'aurora-live-wide'),
-				metric(_('Uptime'), info.uptime != null ? uptimeText(info.uptime) : '—', _('Since last reboot')),
-				metric(_('System load'), load, _('1 / 5 / 15 minute average')),
-				metric(_('Memory used'), used != null ? formatBytes(used) : '—', mem.total != null ? _('of %s').format(formatBytes(mem.total)) : _('Memory data unavailable')),
-				metric(_('WAN status'), wanLabel, wan.length ? _('%d upstream interface(s)').format(wan.length) : _('No WAN interface detected')),\n\t\t\t\tmetric(_('WAN traffic'), _('Measuring…'), _('Live RX / TX rate'))
+				metric(_('Маршрутизатор'), board.hostname || '—', board.model || _('Модель не определена'), 'aurora-live-wide'),
+				metric(_('Время работы'), info.uptime != null ? uptimeText(info.uptime) : '—', _('С последней перезагрузки')),
+				metric(_('Нагрузка системы'), load, _('Среднее за 1 / 5 / 15 минут')),
+				metric(_('Использование памяти'), used != null ? formatBytes(used) : '—', mem.total != null ? _('из %s').format(formatBytes(mem.total)) : _('Нет данных о памяти')),
+				metric(_('Интернет (WAN)'), wanLabel, wan.length ? _('Внешних интерфейсов: %d').format(wan.length) : _('WAN-интерфейс не обнаружен')),
+				metric(_('Скорость сети'), _('Измерение…'), _('Входящий и исходящий трафик'))
 			];
-
 
 			dom.content(root.querySelector('#aurora-live-metrics'), metrics);
 
-			/* Read the live byte counters from the default-route interface when available. */
+			/* Получаем скорость по двум последним значениям счётчиков WAN. */
 			var wanDevice = wan.length && wan[0].getL3Device ? wan[0].getL3Device() : null;
 			var wanIfname = wanDevice && wanDevice.getName ? wanDevice.getName() : null;
 			var trafficCard = root.querySelectorAll('.aurora-live-card')[5];
@@ -142,12 +151,11 @@ return view.extend({
 					var value = trafficCard.querySelector('.aurora-live-value');
 					var note = trafficCard.querySelector('.aurora-live-note');
 					if (value)
-						value.textContent = '↓ ' + formatBytes(rx) + '/s  ↑ ' + formatBytes(tx) + '/s';
+						value.textContent = '↓ ' + formatBytes(rx) + '/с  ↑ ' + formatBytes(tx) + '/с';
 					if (note)
-						note.textContent = _('Interface: %s').format(wanIfname);
+						note.textContent = _('Интерфейс: %s').format(wanIfname);
 				});
 			}
-
 
 			var active = Array.isArray(leases.dhcp_leases) ? leases.dhcp_leases : [];
 			var active6 = Array.isArray(leases.dhcp6_leases) ? leases.dhcp6_leases : [];
@@ -163,22 +171,22 @@ return view.extend({
 
 			if (!clients.length) {
 				dom.content(root.querySelector('#aurora-client-list'),
-					E('p', { 'class': 'aurora-live-note' }, _('No active DHCP leases found')));
+					E('p', { 'class': 'aurora-live-note' }, _('Активных DHCP-аренд не найдено')));
 				return;
 			}
 
 			var table = E('table', { 'class': 'aurora-live-table' }, [
 				E('thead', {}, E('tr', {}, [
-					E('th', _('Device')),
-					E('th', _('IP address')),
-					E('th', _('MAC address'))
+					E('th', _('Устройство')),
+					E('th', _('IP-адрес')),
+					E('th', _('MAC-адрес'))
 				]))
 			]);
 			var body = E('tbody');
 			clients.forEach(function(client) {
 				var ip = client.ipaddr || client.ip6addr || (Array.isArray(client.ip6addrs) ? client.ip6addrs[0] : '') || '—';
 				body.appendChild(E('tr', {}, [
-					E('td', client.hostname || _('Unknown device')),
+					E('td', client.hostname || _('Неизвестное устройство')),
 					E('td', ip),
 					E('td', client.macaddr || '—')
 				]));
@@ -186,8 +194,8 @@ return view.extend({
 			table.appendChild(body);
 			dom.content(root.querySelector('#aurora-client-list'), table);
 		}).catch(function(err) {
-			root.querySelector('#aurora-live-metrics').textContent = _('Unable to retrieve router status');
-			root.querySelector('#aurora-client-list').textContent = _('Status service is currently unavailable');
+			root.querySelector('#aurora-live-metrics').textContent = _('Не удалось получить состояние маршрутизатора');
+			root.querySelector('#aurora-client-list').textContent = _('Служба статуса временно недоступна');
 			console.error('Aurora dashboard refresh failed:', err);
 		});
 	},
