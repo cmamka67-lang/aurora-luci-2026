@@ -1,10 +1,18 @@
 {
   "luci-theme-aurora-dashboard": {
-    "description": "Read system and DHCP status for the Aurora dashboard",
+    "description": "Read system, network and DHCP status for the Aurora dashboard",
     "read": {
       "ubus": {
         "system": [ "board", "info" ],
-        "luci-rpc": [ "getDHCPLeases" ]
+        "network": [ "get_proto_handlers" ],
+        "network.interface": [ "dump" ],
+        "luci-rpc": [
+          "getBoardJSON",
+          "getDHCPLeases",
+          "getHostHints",
+          "getNetworkDevices",
+          "getWirelessDevices"
+        ]
       }
     }
   }
