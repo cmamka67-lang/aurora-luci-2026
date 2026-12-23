@@ -199,3 +199,27 @@ body {
   .aurora-live-table { font-size:.82rem; }
   .aurora-live-table th,.aurora-live-table td { padding:9px 5px; }
 }
+
+
+/* Compact appearance selector in the LuCI header */
+#header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+#header .aurora-theme-controls { display:flex; align-items:center; gap:5px; margin-left:auto; }
+#header .aurora-theme-button {
+  padding:6px 10px;
+  border:1px solid var(--aurora-border);
+  border-radius:999px;
+  color:var(--aurora-muted);
+  background:var(--aurora-surface);
+  font:inherit;
+  font-size:.76rem;
+  cursor:pointer;
+}
+#header .aurora-theme-button[aria-pressed="true"] {
+  border-color:var(--aurora-accent);
+  color:var(--aurora-accent);
+  background:var(--aurora-surface-2);
+}
+@media (max-width:767px) {
+  #header .aurora-theme-controls { margin-left:0; }
+  #header .aurora-theme-button { padding:5px 8px; }
+}
