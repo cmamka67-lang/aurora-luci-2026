@@ -13,7 +13,7 @@ PKG_LICENSE:=Apache-2.0
 define Package/luci-theme-aurora/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
-  if [ "$(uci -q get luci.main.mediaurlbase)" = "/luci-static/aurora" ]; then
+  if [ "$$(uci -q get luci.main.mediaurlbase)" = "/luci-static/aurora" ]; then
     uci set luci.main.mediaurlbase='/luci-static/bootstrap'
   fi
   uci -q delete luci.themes.Aurora
