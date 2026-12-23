@@ -34,20 +34,22 @@ jobs:
           mkdir -p "$RUNNER_TEMP/openwrt-sdk"
           tar --zstd -xf /tmp/openwrt-sdk.tar.zst -C "$RUNNER_TEMP/openwrt-sdk" --strip-components=1
 
-      - name: Prepare matching LuCI 25.12 feed
+      - name: Prepare matching LuCI 25.12 feed and register Aurora
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
           printf '%s\n' 'src-git luci https://git.openwrt.org/project/luci.git;openwrt-25.12' > feeds.conf
           ./scripts/feeds update luci
-          mkdir -p feeds/luci/themes
-          cp -a "$GITHUB_WORKSPACE/luci-theme-aurora" feeds/luci/themes/
-          ./scripts/feeds install -p luci luci-theme-aurora
+          ./scripts/feeds install -p luci luci-theme-bootstrap
+          mkdir -p package/feeds/luci/themes
+          ln -s "$GITHUB_WORKSPACE/luci-theme-aurora" package/feeds/luci/themes/luci-theme-aurora
+          test -f package/feeds/luci/themes/luci-theme-aurora/Makefile
+          test -f feeds/luci/luci.mk
 
       - name: Build Aurora package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
           make defconfig
-          make package/feeds/luci/luci-theme-aurora/compile V=s
+          make package/feeds/luci/themes/luci-theme-aurora/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/dist"
           find bin/packages -type f -name 'luci-theme-aurora*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
           test -n "$(find "$GITHUB_WORKSPACE/dist" -type f -name '*.apk' -print -quit)"
