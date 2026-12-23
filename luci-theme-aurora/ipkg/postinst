@@ -1,7 +1,0 @@
-#!/bin/sh
-[ -n "${IPKG_INSTROOT}" ] || {
-  if [ -f /etc/uci-defaults/30_luci-theme-aurora ]; then
-    ( . /etc/uci-defaults/30_luci-theme-aurora ) && rm -f /etc/uci-defaults/30_luci-theme-aurora
-  fi
-}
-exit 0
