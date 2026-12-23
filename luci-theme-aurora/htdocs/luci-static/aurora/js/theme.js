@@ -48,6 +48,8 @@
   }
 
   window.AuroraTheme = { set: set, get: current, apply: apply };
+  /* Apply the saved palette before the stylesheet paints to avoid a theme flash. */
+  apply(current());
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 }());
