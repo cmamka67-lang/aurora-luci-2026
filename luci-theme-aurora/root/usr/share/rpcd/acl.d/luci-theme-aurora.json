@@ -1,0 +1,11 @@
+{
+  "luci-theme-aurora-dashboard": {
+    "description": "Read system and DHCP status for the Aurora dashboard",
+    "read": {
+      "ubus": {
+        "system": [ "board", "info" ],
+        "luci-rpc": [ "getDHCPLeases" ]
+      }
+    }
+  }
+}
