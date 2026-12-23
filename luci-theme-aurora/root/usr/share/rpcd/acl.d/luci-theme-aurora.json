@@ -3,7 +3,8 @@
     "description": "Read system, network and DHCP status for the Aurora dashboard",
     "read": {
       "ubus": {
-        "system": [ "board", "info" ],\n        "luci": [ "getRealtimeStats" ],
+        "system": [ "board", "info" ],
+        "luci": [ "getRealtimeStats" ],
         "network": [ "get_proto_handlers" ],
         "network.interface": [ "dump" ],
         "luci-rpc": [
