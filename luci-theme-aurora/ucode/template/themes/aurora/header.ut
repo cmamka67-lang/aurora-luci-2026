@@ -36,6 +36,11 @@
       <header id="header">
         <a class="brand" href="/">{{ striptags(boardinfo.hostname ?? '?') }}</a>
         <ul class="nav" id="topmenu" style="display:none"></ul>
+        <div class="aurora-theme-controls" role="group" aria-label="{{ _('Theme appearance') }}">
+          <button type="button" class="aurora-theme-button" data-aurora-set-mode="light" aria-pressed="false">{{ _('Light') }}</button>
+          <button type="button" class="aurora-theme-button" data-aurora-set-mode="dark" aria-pressed="false">{{ _('Dark') }}</button>
+          <button type="button" class="aurora-theme-button" data-aurora-set-mode="auto" aria-pressed="false">{{ _('Auto') }}</button>
+        </div>
         <div id="indicators" class="pull-right"></div>
       </header>
 
