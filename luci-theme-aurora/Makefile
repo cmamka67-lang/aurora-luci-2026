@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=Aurora LuCI 2026 Theme
 LUCI_DESCRIPTION:=Responsive LuCI theme with light, dark and automatic colour schemes
-LUCI_DEPENDS:=+luci-base +luci-theme-bootstrap
+LUCI_DEPENDS:=+luci-base +luci-theme-bootstrap +luci-mod-status
 LUCI_PKGARCH:=all
 
 PKG_NAME:=luci-theme-aurora
