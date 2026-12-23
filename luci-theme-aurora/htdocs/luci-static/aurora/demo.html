@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora LuCI 2026 — Preview</title>
+  <link rel="stylesheet" href="css/aurora.css">
+  <script src="js/theme.js" defer></script>
+</head>
+<body style="margin:0">
+  <main class="aurora-preview">
+    <div class="aurora-shell">
+      <header class="aurora-topbar">
+        <div class="aurora-brand"><span class="aurora-mark">A</span> Aurora <span class="aurora-muted">/ OpenWrt</span></div>
+        <nav class="aurora-actions" aria-label="Режим оформления">
+          <button class="aurora-button" data-aurora-set-mode="light">Светлая</button>
+          <button class="aurora-button" data-aurora-set-mode="dark">Тёмная</button>
+          <button class="aurora-button" data-aurora-set-mode="auto">Авто</button>
+        </nav>
+      </header>
+      <h1 class="aurora-heading">Обзор сети</h1>
+      <p class="aurora-subtitle">Состояние маршрутизатора и домашней сети</p>
+      <section class="aurora-grid" aria-label="Показатели маршрутизатора">
+        <article class="aurora-card">
+          <span class="aurora-card-label">Подключение к интернету</span>
+          <strong class="aurora-card-value">Онлайн</strong>
+          <span class="aurora-pill"><i class="aurora-dot"></i> WAN подключён</span>
+        </article>
+        <article class="aurora-card">
+          <span class="aurora-card-label">Процессор</span>
+          <strong class="aurora-card-value">18%</strong>
+          <div class="aurora-card-note">Демонстрационное значение</div>
+        </article>
+        <article class="aurora-card">
+          <span class="aurora-card-label">Оперативная память</span>
+          <strong class="aurora-card-value">42%</strong>
+          <div class="aurora-card-note">Демонстрационное значение</div>
+        </article>
+        <article class="aurora-card">
+          <span class="aurora-card-label">Устройства</span>
+          <strong class="aurora-card-value">12</strong>
+          <div class="aurora-card-note">Демонстрационное значение</div>
+        </article>
+        <article class="aurora-card wide">
+          <span class="aurora-card-label">Сетевой трафик</span>
+          <strong class="aurora-card-value">Загрузка и отдача</strong>
+          <div class="aurora-bars" aria-hidden="true">
+            <span style="height:34%"></span><span style="height:48%"></span><span style="height:40%"></span><span style="height:72%"></span><span style="height:54%"></span><span style="height:88%"></span><span style="height:62%"></span><span style="height:76%"></span><span style="height:45%"></span><span style="height:95%"></span><span style="height:67%"></span><span style="height:82%"></span>
+          </div>
+          <div class="aurora-card-note">Визуальный пример, не реальные данные интерфейса LuCI</div>
+        </article>
+        <article class="aurora-card half">
+          <span class="aurora-card-label">Состояние системы</span>
+          <strong class="aurora-card-value">Стабильно</strong>
+          <div class="aurora-card-note">Температура и нагрузка появятся после интеграции с RPC</div>
+        </article>
+        <article class="aurora-card full">
+          <span class="aurora-card-label">Подключённые устройства</span>
+          <div class="aurora-list">
+            <div class="aurora-device"><div><strong>Рабочий ноутбук</strong><small>192.168.1.101 · Wi-Fi</small></div><span class="aurora-pill">Онлайн</span></div>
+            <div class="aurora-device"><div><strong>Смартфон</strong><small>192.168.1.102 · Wi-Fi</small></div><span class="aurora-pill">Онлайн</span></div>
+            <div class="aurora-device"><div><strong>Медиа-приставка</strong><small>192.168.1.110 · Ethernet</small></div><span class="aurora-pill">Онлайн</span></div>
+          </div>
+        </article>
+      </section>
+      <p class="aurora-card-note" style="margin-top:20px">Aurora LuCI 2026 · Предварительный макет. Все показатели вымышлены.</p>
+    </div>
+  </main>
+</body>
+</html>
