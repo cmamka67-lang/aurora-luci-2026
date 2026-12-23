@@ -41,23 +41,21 @@ jobs:
       - name: Prepare matching LuCI 25.12 feed and register Aurora
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
-          printf '%s\n' 'src-git luci https://git.openwrt.org/project/luci.git;openwrt-25.12' > feeds.conf
-          ./scripts/feeds update luci
-          ./scripts/feeds install -p luci luci-theme-bootstrap
+          printf '%s\n' \
+            'src-git packages https://git.openwrt.org/feed/packages.git;openwrt-25.12' \
+            'src-git luci https://git.openwrt.org/project/luci.git;openwrt-25.12' > feeds.conf
+          ./scripts/feeds update packages luci
+          ./scripts/feeds install -p packages lua luasrcdiet
+          ./scripts/feeds install -p luci luci-theme-bootstrap luci-mod-status
           mkdir -p package/feeds/luci
           ln -s "$GITHUB_WORKSPACE/luci-theme-aurora" package/feeds/luci/luci-theme-aurora
           test -f package/feeds/luci/luci-theme-aurora/Makefile
           test -f feeds/luci/luci.mk
 
-      - name: Build Lua SDK headers required by LuCI
-        working-directory: ${{ runner.temp }}/openwrt-sdk
-        run: |
-          make defconfig
-          make package/utils/lua/compile V=s
-
       - name: Build Aurora package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
+          make defconfig
           make package/feeds/luci/luci-theme-aurora/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/dist"
           find bin/packages -type f -name 'luci-theme-aurora*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
