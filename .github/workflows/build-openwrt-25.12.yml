@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: aurora-openwrt-25.12-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
